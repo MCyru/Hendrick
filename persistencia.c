@@ -8,34 +8,56 @@
 #include "sistema.h"
 #include "entrada.h"
 
-#define VERSAO_ARQUIVO 1
+#define VERSAO_ARQUIVO 2
 #define TAM_ASSINATURA 8
 #define MAX_REGISTROS_ARQUIVO 1000000U
+//salvamento em arquivos temporarios antes de transformar em bin pra caso o programa feche não corrompa;
+static int escrever_arquivo(const char *nome,
+                            const char assinatura[TAM_ASSINATURA],
+                            const void *registros,
+                            size_t quantidade,
+                            size_t tamanho_registro,
+                            int proximo_id)
+{
+    char nome_tmp[256];
+    snprintf(nome_tmp, sizeof(nome_tmp), "%s.tmp", nome); //limita o buffer pra evitar overflow por isso sn ao inves de sprintf
+    FILE *arquivo_tmp = fopen(nome_tmp, "wb");
+    if (arquivo_tmp == NULL) {
+        perror("Falha ao criar arquivo temporario");
+        return 0;
+    }
 
-static int escrever_arquivo(const char *nome, const char assinatura[TAM_ASSINATURA],
-                            const void *registros, size_t quantidade,
-                            size_t tamanho_registro, int proximo_id) {
-    FILE *arquivo;
     uint32_t versao = VERSAO_ARQUIVO;
     uint32_t qtd = (uint32_t)quantidade;
     int sucesso;
 
-    arquivo = fopen(nome, "wb");
-    if (arquivo == NULL) {
-        perror(nome);
-        return 0;
+    sucesso =
+        fwrite(assinatura, 1, TAM_ASSINATURA, arquivo_tmp) == TAM_ASSINATURA &&
+        fwrite(&versao, sizeof(versao), 1, arquivo_tmp) == 1 &&
+        fwrite(&qtd, sizeof(qtd), 1, arquivo_tmp) == 1 &&
+        fwrite(&proximo_id, sizeof(proximo_id), 1, arquivo_tmp) == 1;
+
+    if (sucesso && quantidade > 0) {
+        sucesso =
+            fwrite(registros,
+                   tamanho_registro,
+                   quantidade,
+                   arquivo_tmp) == quantidade;
     }
 
-    sucesso = fwrite(assinatura, 1, TAM_ASSINATURA, arquivo) == TAM_ASSINATURA &&
-              fwrite(&versao, sizeof(versao), 1, arquivo) == 1 &&
-              fwrite(&qtd, sizeof(qtd), 1, arquivo) == 1 &&
-              fwrite(&proximo_id, sizeof(proximo_id), 1, arquivo) == 1;
-    if (sucesso && quantidade > 0) {
-        sucesso = fwrite(registros, tamanho_registro, quantidade, arquivo) == quantidade;
-    }
-    if (fclose(arquivo) != 0) {
-        perror(nome);
+    if (fclose(arquivo_tmp) != 0) {
+        perror(nome_tmp);
         sucesso = 0;
+    }
+
+    if (sucesso) {
+        remove(nome); // remove o antigo, se existir 
+        if (rename(nome_tmp, nome) != 0) {
+            perror("rename");
+            sucesso = 0;
+        }
+    } else {
+        remove(nome_tmp);
     }
     if (!sucesso) {
         fprintf(stderr, "[ERRO] Falha ao gravar arquivo %s.\n", nome);
