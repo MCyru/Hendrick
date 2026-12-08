@@ -6,7 +6,7 @@
 |---|---|
 | Produto | Arena Hendrick Organization System (Arena H.O.S.) |
 | Categoria | Aplicacao de console para gestao de quadras e reservas |
-| Versao | `1.0.0` |
+| Versao | `1.0.2` |
 | Plataforma | Windows ou Linux |
 | Linguagem | C99 |
 | Persistencia | Tres arquivos binarios locais |
