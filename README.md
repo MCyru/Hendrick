@@ -74,6 +74,12 @@ gcc -std=c99 -Wall -Wextra -pedantic main.c menu.c entrada.c clientes.c quadras.
 
 No Windows, o executavel gerado pode ser `arena.exe`.
 
+## Autores
+Kevin Clayton Cordeiro Santos -12611BSI258
+Carlos Eduardo Penha Dos Santos - 12611BSI251
+Heitor Fernandes de Lima - 12611BSI238
+Felipe Pereira Gondim - 12611BSI221
+
 ## Arquivos de dados para entrega
 
 A pasta de entrega inclui os arquivos binarios pre-preenchidos gerados pela execucao do sistema, com pelo menos dez clientes, dez quadras e dez reservas. Para consultar como as funcoes se relacionam e como continuar o desenvolvimento, veja [CONTINUIDADE_DO_PROJETO.md](./CONTINUIDADE_DO_PROJETO.md).
