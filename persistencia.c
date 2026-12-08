@@ -12,6 +12,7 @@
 #define TAM_ASSINATURA 8
 #define MAX_REGISTROS_ARQUIVO 1000000U
 //salvamento em arquivos temporarios antes de transformar em bin pra caso o programa feche não corrompa;
+//a estrutura atual do codigo não permite rodar muito bem em windows devido a alguns fatores como organzação dos bytes do .bin, como não é explicitamente necessario pra seu proposito atual, não vou atualizar isso, complexo demais.
 static int escrever_arquivo(const char *nome,
                             const char assinatura[TAM_ASSINATURA],
                             const void *registros,
@@ -95,7 +96,7 @@ static int ler_arquivo(const char *nome, const char assinatura[TAM_ASSINATURA],
     } else {
         *quantidade = (size_t)qtd;
         if (qtd > 0) {
-            *registros = malloc((size_t)qtd * tamanho_registro);
+            *registros = malloc((size_t)qtd * tamanho_registro); //tem como trocar esse malloc pra evitar um overflow, porém não é necessario por enquanto, deixa assim
             if (*registros == NULL) {
                 fprintf(stderr, "[ERRO] Memoria insuficiente ao carregar %s.\n", nome);
                 resultado = -1;
